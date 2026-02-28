@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyDo - Tasks</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  font-family:'Inter',sans-serif;
+  background:#0f0f13;
+  color:white;
+  padding:40px;
+}
+
+h1{
+  margin-bottom:20px;
+}
+
+input{
+  padding:10px;
+  width:60%;
+  background:#1c1c24;
+  border:none;
+  color:white;
+  border-radius:6px;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  margin-left:5px;
+  cursor:pointer;
+  background:#7c5cff;
+  color:white;
+  border-radius:6px;
+}
+
+ul{
+  list-style:none;
+  margin-top:20px;
+}
+
+li{
+  background:#1c1c24;
+  padding:12px;
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-radius:6px;
+}
+
+.actions button{
+  margin-left:5px;
+  background:#333;
+}
+
+.focus-overlay{
+  position:fixed;
+  inset:0;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  font-size:2rem;
+}
+
+a{
+  color:#7c5cff;
+  text-decoration:none;
+}
+</style>
+</head>
+<body>
+
+<a href="dailydo.html">← Back to Home</a>
+
+<h1>Your Tasks</h1>
+
+<input id="taskInput" placeholder="Add new task">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save(){
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function render(){
+  const list = document.getElementById("taskList");
+  list.innerHTML="";
+  tasks.forEach((task,index)=>{
+    const li = document.createElement("li");
+    li.innerHTML=`
+      <span>${task}</span>
+      <div class="actions">
+        <button onclick="updateTask(${index})">Update</button>
+        <button onclick="focusTask('${task}')">Focus</button>
+        <button onclick="deleteTask(${index})">Remove</button>
+      </div>
+    `;
+    list.appendChild(li);
+  });
+}
+
+function addTask(){
+  const input=document.getElementById("taskInput");
+  if(input.value==="") return;
+  tasks.push(input.value);
+  input.value="";
+  save();
+  render();
+}
+
+function updateTask(index){
+  const newTask=prompt("Update task:",tasks[index]);
+  if(newTask!==null){
+    tasks[index]=newTask;
+    save();
+    render();
+  }
+}
+
+function deleteTask(index){
+  tasks.splice(index,1);
+  save();
+  render();
+}
+
+function focusTask(task){
+  let time=600; // 10 min demo
+
+  const overlay=document.createElement("div");
+  overlay.className="focus-overlay";
+  overlay.innerHTML=`
+    <div>Focus on:</div>
+    <div style="margin:20px 0">${task}</div>
+    <div id="timer">10:00</div>
+    <button onclick="location.reload()">End</button>
+  `;
+  document.body.appendChild(overlay);
+
+  const interval=setInterval(()=>{
+    time--;
+    const m=Math.floor(time/60);
+    const s=time%60;
+    document.getElementById("timer").textContent=
+      `${m.toString().padStart(2,"0")}:${s.toString().padStart(2,"0")}`;
+    if(time<=0){
+      clearInterval(interval);
+      alert("Focus session complete!");
+      location.reload();
+    }
+  },1000);
+}
+
+render();
+</script>
+
+</body>
+</html>
